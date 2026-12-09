@@ -997,7 +997,8 @@ body.exec-mode{background:#07071A;padding-bottom:0!important}
 body.exec-mode .pres{min-height:100vh;padding-top:0}
 .psys{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;margin:0 -44px;padding:14px 44px;background:rgba(10,10,32,.88);backdrop-filter:blur(14px);border-bottom:1px solid #1F1F4C}
 .psys .xlogo{margin:0;border:0;background:none;cursor:pointer;color:#fff;font-family:inherit;padding:0}
-.psys .xlogo b{font-size:24px}.psys .xlogo small{font-size:12px}
+.psys .xlogo b{font-size:24px}
+.xlogo-tag{display:block;font:800 14px Nunito,Arial,sans-serif;letter-spacing:.22em;color:var(--cy,#66C8DE);white-space:nowrap}.psys .xlogo small{font-size:12px}
 .psys-nav{flex:1;display:flex;justify-content:center;gap:8px}
 .psys .pstep{min-width:0;padding:9px 18px;font-size:15px}
 .psys .parr{width:40px;font-size:22px}
@@ -2159,7 +2160,6 @@ function exCapa(){
   const fx=el("div",{class:"pband","aria-hidden":"true"});fx.appendChild(fxWaves());
   w.append(
     el("div",{class:"pcapa-in"},
-      el("div",{class:"xeyebrow",text:"ENERGISA · VPR · DREG · GRTC"}),
       el("h1",{class:"pcapa-h"},el("span",{class:"g",text:"REDs & DSO:"}),el("span",{class:"pcapa-sub",text:"A nova fronteira da distribuição de energia"})),fx,
       el("p",{class:"pcapa-l",text:"Um só lugar para acompanhar os processos regulatórios que impactam a micro e minigeração distribuída (MMGD) e a atuação das distribuidoras (DISCO)."})),
     el("div",{class:"psec",text:"COMO FUNCIONA O HUB"}),
@@ -2533,7 +2533,7 @@ function viewExec(anim){
   const w=el("div",{class:"xstage pres p"+exPage+(anim?" enter":"")});
   const me=myId?el("span",{class:"pme"},avatar(myId)):null;
   w.appendChild(el("header",{class:"psys"},
-    el("button",{class:"xlogo",onclick:()=>exPageGo(0),"aria-label":"Ir para a capa"},el("small",{text:"energisa"}),el("b",{},el("span",{class:"g",text:"GD"})," e DISCO")),
+    el("button",{class:"xlogo",onclick:()=>exPageGo(0),"aria-label":"Ir para a capa"},el("span",{class:"xlogo-tag",text:"ENERGISA · VPR · DREG · GRTC"})),
     el("nav",{class:"psys-nav","aria-label":"Páginas"},
       el("button",{class:"parr",disabled:exPage===0,onclick:()=>exPageGo(exPage-1),"aria-label":"Página anterior"},"‹"),
       ...EX_PAGES.map((t,i)=>el("button",{class:"pstep"+(exPage===i?" on":""),"aria-current":exPage===i?"page":null,onclick:()=>exPageGo(i,i===1?null:undefined)},el("span",{class:"xsn",text:String(i+1)}),t)),
