@@ -1002,6 +1002,15 @@ body.exec-mode .pres{min-height:100vh;padding-top:0}
 .psys .pstep{min-width:0;padding:9px 18px;font-size:15px}
 .psys .parr{width:40px;font-size:22px}
 .psys-r{display:flex;align-items:center;gap:12px}
+.bkp-btn{margin-left:14px;border:0;background:none;color:inherit;opacity:.45;font:600 11px Nunito,Arial,sans-serif;letter-spacing:.04em;cursor:pointer;padding:2px 4px;text-decoration:underline dotted}.bkp-btn:hover{opacity:.9}
+.bkp-ov{position:fixed;inset:0;z-index:9999;background:rgba(5,5,20,.72);display:grid;place-items:center;font-family:Nunito,Arial,sans-serif}
+.bkp-box{width:min(420px,92vw);background:#14143A;border:1px solid rgba(102,200,222,.3);border-radius:16px;padding:22px;color:#e8ecff;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.bkp-box h4{margin:0 0 4px;font-size:17px;font-weight:900;color:#fff}.bkp-box p{margin:0 0 14px;color:#9aa3c7;font-size:13px;line-height:1.45}
+.bkp-box input[type=password]{width:100%;box-sizing:border-box;background:#0E0E2C;border:1px solid rgba(102,200,222,.3);border-radius:10px;padding:10px 12px;color:#fff;font:600 14px Nunito,Arial,sans-serif}
+.bkp-box .bkp-err{color:#FF7A6B;font-size:12.5px;min-height:18px;margin-top:6px}
+.bkp-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.bkp-acts button{border-radius:10px;padding:9px 14px;font:800 13px Nunito,Arial,sans-serif;cursor:pointer;border:1px solid rgba(102,200,222,.35);background:transparent;color:#cfeef6}
+.bkp-acts button.pri{border:0;color:#0A0A20;background:linear-gradient(90deg,#00B4C8,#B5E622)}
 .psys-up{border:0;border-radius:10px;padding:10px 16px;font:900 14px Nunito,Arial,sans-serif;color:#0A0A20;background:linear-gradient(90deg,#00B4C8,#B5E622);cursor:pointer;white-space:nowrap}
 .psys-foot{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:#6A6E89;border-top:1px solid #1F1F4C;padding-top:14px;margin-top:auto}
 .pnav{display:none}
@@ -2360,6 +2369,35 @@ const MI={cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4
   award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
   user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'};
 function mic(k){const s=sv("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"});s.innerHTML=MI[k];return s;}
+/* ---------- backup das edições (protegido por senha) ---------- */
+const BKP_KEY="hubgd_edicoes_v1",BKP_H="7a59c3ce03f595f7a380a34da515fde5dcef6ebca24df34670c637d51286e5aa";
+async function bkpHash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function bkpOpen(){if(document.querySelector(".bkp-ov"))return;
+  const pw=el("input",{type:"password",placeholder:"Senha",autocomplete:"off"}),err=el("div",{class:"bkp-err"});
+  const close=()=>ov.remove();
+  const ok=async fn=>{err.textContent="";let h="";try{h=await bkpHash(pw.value);}catch(e){}if(h!==BKP_H){err.textContent="Senha incorreta.";pw.focus();pw.select();return;}fn();};
+  const box=el("div",{class:"bkp-box",role:"dialog","aria-label":"Backup das edições"},
+    el("h4",{text:"Backup das edições"}),
+    el("p",{text:"Exporta ou importa as edições guardadas neste navegador. Os links (SharePoint, SEI, normas) vão junto."}),
+    pw,err,
+    el("div",{class:"bkp-acts"},el("button",{onclick:close},"Cancelar"),el("button",{onclick:()=>ok(()=>{bkpImport();close();})},"Importar"),el("button",{class:"pri",onclick:()=>ok(()=>{bkpExport();close();})},"Exportar")));
+  const ov=el("div",{class:"bkp-ov",onclick:e=>{if(e.target===ov)close();}},box);
+  ov.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  document.body.appendChild(ov);setTimeout(()=>pw.focus(),30);}
+function bkpExport(){try{
+  const ed=JSON.parse(localStorage.getItem(BKP_KEY)||'{"sets":{},"dels":[]}');
+  const out={hub:"REDs & DSO",versao:1,geradoEm:new Date().toISOString(),edicoes:ed};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+  const a=el("a",{href:u,download:`hub-reds-dso_backup_${new Date().toISOString().slice(0,10)}.json`});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast(`Backup exportado (${Object.keys(ed.sets||{}).length} registro(s) editado(s)).`);
+ }catch(e){toast("Não foi possível exportar o backup.",true);}}
+function bkpImport(){const inp=el("input",{type:"file",accept:".json,application/json",style:"display:none"});document.body.appendChild(inp);
+  inp.onchange=async()=>{const f=inp.files[0];inp.remove();if(!f)return;try{
+    const o=JSON.parse(await f.text());if(!o||!o.edicoes||typeof o.edicoes.sets!=="object")throw 0;
+    if(!confirm(`Importar o backup "${f.name}"?\n\nAs edições deste navegador serão SUBSTITUÍDAS pelas do arquivo. Se quiser guardar as atuais, exporte antes.`))return;
+    localStorage.setItem(BKP_KEY,JSON.stringify({sets:o.edicoes.sets||{},dels:Array.isArray(o.edicoes.dels)?o.edicoes.dels:[]}));
+    toast("Backup importado. Recarregando…");setTimeout(()=>location.reload(),900);
+  }catch(e){toast("Arquivo de backup inválido.",true);}};inp.click();}
 function impEmpty(id,ph){return el("div",{class:"wempty"},el("span",{text:"Não informado"}),canWrite?el("button",{class:"wadd edit-only",onclick:()=>{exStop();openFichaEditor(id);setTimeout(()=>{const t=document.querySelector(`#feOv textarea[placeholder^="${ph}"]`);if(t){t.scrollIntoView({block:"center"});t.focus();}},350);}},"+ preencher"):null);}
 function exDetProc(id){
   const f=fichas[id]||{},m=lastResumo(id),i=exNum(id),tone=exTone(id);
@@ -2503,7 +2541,7 @@ function viewExec(anim){
     el("div",{class:"psys-r"},el("button",{class:"psys-up edit-only",onclick:()=>{exStop();openModal(exPage===1&&exSel&&exSel!=="core"?exSel:null);}},"+ Atualização"),me)));
   const pg=exPage===0?exCapa():exMapa(anim);
   w.appendChild(pg);
-  w.appendChild(el("div",{class:"psys-foot"},el("span",{text:`Página ${exPage+1} de ${EX_PAGES.length} · use ← → para navegar`}),el("span",{text:"Atualizado em "+new Date().toLocaleDateString("pt-BR")})));
+  w.appendChild(el("div",{class:"psys-foot"},el("span",{text:`Página ${exPage+1} de ${EX_PAGES.length} · use ← → para navegar`}),el("span",{},"Atualizado em "+new Date().toLocaleDateString("pt-BR"),exPage===0&&isLocal?el("button",{class:"bkp-btn",title:"Backup",onclick:()=>bkpOpen()},"backup"):null)));
   return w;
 }
 document.addEventListener("keydown",e=>{if(route.view!=="exec"||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||$("#scrim").classList.contains("show"))return;
