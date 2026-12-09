@@ -2373,17 +2373,17 @@ function mic(k){const s=sv("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"curren
 const BKP_KEY="hubgd_edicoes_v1",BKP_H="7a59c3ce03f595f7a380a34da515fde5dcef6ebca24df34670c637d51286e5aa";
 async function bkpHash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function bkpOpen(){if(document.querySelector(".bkp-ov"))return;
-  const pw=el("input",{type:"password",placeholder:"Senha",autocomplete:"off"}),err=el("div",{class:"bkp-err"});
+  const err=el("div",{class:"bkp-err"});
   const close=()=>ov.remove();
-  const ok=async fn=>{err.textContent="";let h="";try{h=await bkpHash(pw.value);}catch(e){}if(h!==BKP_H){err.textContent="Senha incorreta.";pw.focus();pw.select();return;}fn();};
+  const ok=fn=>fn(); /* senha desativada por enquanto */
   const box=el("div",{class:"bkp-box",role:"dialog","aria-label":"Backup das edições"},
     el("h4",{text:"Backup das edições"}),
     el("p",{text:"Exporta ou importa as edições guardadas neste navegador. Os links (SharePoint, SEI, normas) vão junto."}),
-    pw,err,
+    err,
     el("div",{class:"bkp-acts"},el("button",{onclick:close},"Cancelar"),el("button",{onclick:()=>ok(()=>{bkpImport();close();})},"Importar"),el("button",{class:"pri",onclick:()=>ok(()=>{bkpExport();close();})},"Exportar")));
   const ov=el("div",{class:"bkp-ov",onclick:e=>{if(e.target===ov)close();}},box);
   ov.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
-  document.body.appendChild(ov);setTimeout(()=>pw.focus(),30);}
+  document.body.appendChild(ov);}
 function bkpExport(){try{
   const ed=JSON.parse(localStorage.getItem(BKP_KEY)||'{"sets":{},"dels":[]}');
   const out={hub:"REDs & DSO",versao:1,geradoEm:new Date().toISOString(),edicoes:ed};
