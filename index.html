@@ -2143,7 +2143,7 @@ let exSel=null,exPlay=null,exPage=0;
 function exTone(id){const s2=procStats(id);if(s2.late)return"bad";const f=fresh(id);if(s2.soon||f==="warn")return"warn";if(f==="bad"||f==="none")return"idle";return"ok";}
 function exStop(){if(exPlay){clearInterval(exPlay);exPlay=null;const b=document.querySelector(".pplay");if(b)b.textContent="▶ Tocar";}}
 const EX_SHORT={cp33:"Controlabilidade REDs",erag:"ERAG",sandbox:"Sandbox · MAI",art28:"Comercialização MMGD",tarifabranca:"Hora Certa",excedente:"Plano de Gestão de Excedentes",cp09:"Tratamento de Excedentes",valoracao:"Custos e Benefícios",eletromob:"Eletromobilidade",cp28:"ERC"};
-const EX_CODE={cp33:"CP 33/2026",art28:"CP xx",cp09:"CP 09/2026",valoracao:"CP xx",eletromob:"CP 42/2025",cp28:"CP 28/2026"};
+const EX_CODE={cp33:"CP 33/2026",sandbox:"CP 44/2025",art28:"CP 43/2026",tarifabranca:"CP 46",cp09:"CP 09/2026",valoracao:"CP xx",eletromob:"CP 42/2025",cp28:"CP 28/2026"};
 const przTxt=v=>{v=(v||"").trim();if(!v)return"";const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:v;};
 const EX_PAGES=["Capa","Mapa"];
 function exNum(id){return TEMAS.findIndex(t=>t.id===id)+1;}
@@ -2420,7 +2420,7 @@ function exDetProc(id){
       el("div",{},el("small",{text:"Impacto (RE) Energisa"}),f.impRE?poText(f.impRE,3):impEmpty(id,"Impacto para a (RE)"))),
     el("div",{class:"wfacts"},fact("Abertura","cal"),fact("Prazo total","hour"),fact("Encerramento","flag"),fact("Envio","send")),
     el("div",{class:"wand"},
-      el("div",{class:"wa"},el("span",{class:"wa-ic"},mic("clock")),el("div",{},el("small",{text:"Último andamento"}),el("p",{text:m?pmCut(m.texto,220):"Nenhuma atualização registrada ainda."}),m?el("span",{class:"wa-by",text:`${byWho(m.autorId,fmtD(m.criadoEm))}`}):null)),
+      el("div",{class:"wa"},el("span",{class:"wa-ic"},mic("clock")),el("div",{},el("small",{text:"Último andamento"}),el("p",{text:m?pmCut(m.texto,220):"Nenhuma atualização registrada ainda."}))),
       el("div",{class:"wa nx"},el("span",{class:"wa-ic"},mic("next")),el("div",{},el("small",{text:"Próximo passo"+(next&&next.prazo?" · "+fmtDay(next.prazo):"")}),el("p",{text:next?pmCut(next.descricao,220):"Sem próximo passo cadastrado."}),next&&next.dependeTipo?el("span",{class:"wa-by",text:`${next.direcao==="entregar"?"Entregar para":"Aguardando"} ${next.dependeDe||next.dependeTipo}`}):null))),
     el("div",{class:"wsec",text:"Documentos e referências"}),
     el("div",{class:"wgrid"},
