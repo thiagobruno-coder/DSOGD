@@ -1519,7 +1519,7 @@ body.sheet-open{overflow:hidden}
 .wlate{display:none!important}
 @container (max-width:760px){.porb-in .pnd{height:3.5em!important}}
 .pnd .pnm.pnm-l{font-size:.82em!important;line-height:1.12!important}
-@container (max-width:760px){.pnd .pnm.pnm-l{font-size:.74em!important;line-height:1.08!important}}
+@container (max-width:760px){.pnd .pnm{font-size:.8em!important;line-height:1.1!important}.pnd .pnm.pnm-l{font-size:.7em!important;line-height:1.06!important}}
 </style>
 
 </head>
@@ -1587,8 +1587,8 @@ body.sheet-open{overflow:hidden}
 /* ================== Configuração ================== */
 const TEMAS=[
   {id:"excedente",sigla:"Plano de Gestão de Excedentes"},{id:"erag",sigla:"ERAG"},{id:"sandbox",sigla:"Sandbox Regulatório"},
-  {id:"cp33",sigla:"CP 33/2026 – RED"},{id:"art28",sigla:"CP xx – Comercialização de MMGD"},{id:"cp28",sigla:"CP 28/2026 – ECR"},
-  {id:"cp09",sigla:"CP 09/26 – Tratamento de excedentes"},{id:"tarifabranca",sigla:"Tarifa Hora Certa"},
+  {id:"cp33",sigla:"CP 33/2026 – RED"},{id:"art28",sigla:"CP xx – Comercialização de MMGD"},{id:"cp09",sigla:"CP 09/26 – Tratamento de excedentes"},
+  {id:"cp28",sigla:"CP 28/2026 – ECR"},{id:"tarifabranca",sigla:"Tarifa Hora Certa"},
   {id:"eletromob",sigla:"CP 042/25 – Eletromobilidade e conexão à rede de distribuição"},
   {id:"valoracao",sigla:"CP xx – Valoração de custos e benefícios da MMGD"},
   {id:"medint",sigla:"CP 01/2026 – Medição Inteligente (3ª Fase)"},
@@ -2165,7 +2165,7 @@ function mapPanelProc(id){
 let exSel=null,exPlay=null,exPage=0;
 function exTone(id){const s2=procStats(id);if(s2.late)return"bad";const f=fresh(id);if(s2.soon||f==="warn")return"warn";if(f==="bad"||f==="none")return"idle";return"ok";}
 function exStop(){if(exPlay){clearInterval(exPlay);exPlay=null;const b=document.querySelector(".pplay");if(b)b.textContent="▶ Tocar";}}
-const EX_SHORT={cp33:"Controlabilidade dos REDs",erag:"ERAG",sandbox:"Sandbox · MAI",art28:"Comercialização de MMGD",tarifabranca:"Tarifa Hora Certa",excedente:"Plano de Gestão de Excedentes",cp09:"Tratamento Excedentes - GD à Revelia",valoracao:"Custos e Benefícios",eletromob:"Eletromobilidade",cp28:"ECR",medint:"Medição Inteligente"};
+const EX_SHORT={cp33:"Controlabilidade dos REDs",erag:"ERAG",sandbox:"Sandbox - MAI TSO/DSO",art28:"Comercialização de MMGD",tarifabranca:"Tarifa Hora Certa",excedente:"Plano de Gestão de Excedentes",cp09:"Tratamento Excedentes - GD à Revelia",valoracao:"Custos&\u200bBenefícios MMGD",eletromob:"Eletromobilidade",cp28:"ECR",medint:"Medição Inteligente"};
 const EX_CODE={cp33:"CP 033/2026",sandbox:"CP 044/2026",art28:"CP 043/2026",tarifabranca:"CP 046/2025",cp09:"CP 009/2026",valoracao:"CP xx",eletromob:"CP 042/2025",cp28:"CP 028/2026",medint:"CP 001/2026"};
 const przTxt=v=>{v=(v||"").trim();if(!v)return"";const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:v;};
 const EX_PAGES=["Capa","Mapa"];
@@ -2235,7 +2235,7 @@ function exMapa(anim){
   pmPos().forEach((p,i)=>{const s2=procStats(p.id),tone=exTone(p.id);
     const n=el("button",{class:"pnd t-"+tone,"data-id":p.id,onclick:()=>{exStop();exSelect(exSel===p.id?null:p.id);},"aria-label":sigla(p.id)},
       el("span",{class:"xn",text:String(i+1)}),
-      el("span",{class:"pnd-b"},el("b",{},el("span",{class:"pnm"+(String(EX_SHORT[p.id]||sigla(p.id)).length>28?" pnm-l":""),text:EX_SHORT[p.id]||sigla(p.id)}),el("i",{class:"sdot",title:TONE[tone].t})),el("small",{},EX_CODE[p.id]?el("i",{class:"pcode",text:EX_CODE[p.id]}):null,(fichas[p.id]||{}).prazo?el("em",{class:"pprz",text:"Prazo "+przTxt(fichas[p.id].prazo)}):null,el("span",{class:s2.late?"plate":"",text:s2.late?`${s2.late} fora do prazo`:s2.m?rel(s2.m.criadoEm):"sem atualização"}))));
+      el("span",{class:"pnd-b"},el("b",{},el("span",{class:"pnm"+(String(EX_SHORT[p.id]||sigla(p.id)).length>32?" pnm-l":""),text:EX_SHORT[p.id]||sigla(p.id)}),el("i",{class:"sdot",title:TONE[tone].t})),el("small",{},EX_CODE[p.id]?el("i",{class:"pcode",text:EX_CODE[p.id]}):null,(fichas[p.id]||{}).prazo?el("em",{class:"pprz",text:"Prazo "+przTxt(fichas[p.id].prazo)}):null,el("span",{class:s2.late?"plate":"",text:s2.late?`${s2.late} fora do prazo`:s2.m?rel(s2.m.criadoEm):"sem atualização"}))));
     n.style.left=p.x/PM.W*100+"%";n.style.top=p.y/PM.H*100+"%";n.style.animationDelay=(anim?150+i*70:0)+"ms";
     n.addEventListener("mouseenter",()=>pmTipShow(n,p.id));n.addEventListener("mouseleave",pmTipHide);n.addEventListener("click",pmTipHide);
     inner.appendChild(n);});
