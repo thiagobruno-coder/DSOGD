@@ -805,6 +805,11 @@ button.pk{cursor:pointer}button.pk:hover{background:rgba(255,255,255,.05)}
 .pdoc span{display:flex;flex-direction:column;line-height:1.15}
 .pdoc small{font:800 10px Nunito,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#66C8DE}
 .pdoc b{font:800 14px Nunito,Arial,sans-serif;color:#fff}
+.pdoc em{font:700 11.5px Nunito,Arial,sans-serif;font-style:normal;color:#B5E622;margin-top:2px}
+.pdoc-w{display:inline-flex;align-items:center;gap:6px}
+.pdoc-ed{border:1px solid rgba(102,200,222,.3);background:none;color:#9fdcea;border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:14px}
+.pdoc-ed:hover{border-color:#66C8DE;color:#fff}
+.bkp-in{width:100%;box-sizing:border-box;background:#0E0E2C;border:1px solid rgba(102,200,222,.3);border-radius:10px;padding:10px 12px;color:#fff;font:600 14px Nunito,Arial,sans-serif}
 .pplay{border:1px solid rgba(181,230,34,.5);background:none;color:var(--li);font:800 14px Nunito,Arial,sans-serif;border-radius:999px;padding:8px 16px;cursor:pointer}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;align-items:center;transition:grid-template-columns .7s cubic-bezier(.65,0,.25,1),column-gap .7s cubic-bezier(.65,0,.25,1)}
 .pgrid.focus{grid-template-columns:minmax(0,1fr) 350px;column-gap:26px}
@@ -2186,8 +2191,23 @@ function pmPos(){return TEMAS.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/TEMAS.l
 /* Documento "Distribuidora como DSO: visão regulatória" — cole o link abaixo */
 const DSO_DOC_URL="";
 function dsoDocBtn(){const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
-  const b=el("a",{class:"pdoc",href:DSO_DOC_URL||"#",target:"_blank",rel:"noopener",title:"Abrir documento",onclick:e=>{if(!DSO_DOC_URL){e.preventDefault();toast("Link do documento ainda não definido.");}}});
-  b.innerHTML=ic;b.appendChild(el("span",{},el("small",{text:"Documento"}),el("b",{text:"Distribuidora como DSO: visão regulatória"})));return b;}
+  const cfg=fichas.hubcfg||{},url=cfg.docDsoLink||DSO_DOC_URL;
+  const b=el("a",{class:"pdoc",href:url||"#",target:"_blank",rel:"noopener",title:url?"Abrir documento":"Inserir o link do documento",onclick:e=>{if(!url){e.preventDefault();dsoDocEdit();}}});
+  b.innerHTML=ic;b.appendChild(el("span",{},el("small",{text:"Documento"}),el("b",{text:"Distribuidora como DSO: visão regulatória"}),url?null:el("em",{text:"+ inserir link"})));
+  const ed=el("button",{class:"pdoc-ed edit-only",title:"Editar link do documento","aria-label":"Editar link do documento",onclick:()=>dsoDocEdit()},"✎");
+  return el("span",{class:"pdoc-w"},b,ed);}
+function dsoDocEdit(){if(document.querySelector(".bkp-ov"))return;const cfg=fichas.hubcfg||{};
+  const inp=el("input",{type:"url",class:"bkp-in",placeholder:"Cole aqui o link do SharePoint (https://...)",value:cfg.docDsoLink||""}),err=el("div",{class:"bkp-err"});inp.addEventListener("input",()=>{err.textContent="";});
+  const close=()=>ov.remove();
+  const save=async()=>{const v=inp.value.trim();if(v&&!/^https?:\/\//i.test(v)){err.textContent="O link precisa começar com https://";return;}
+    try{await db.doc("temas/hubcfg").set({...cfg,docDsoLink:v,atualizadoEm:new Date().toISOString()});close();toast(v?"Link do documento salvo.":"Link do documento removido.");}catch(e){err.textContent="Não foi possível salvar agora.";}};
+  const box=el("div",{class:"bkp-box",role:"dialog","aria-label":"Link do documento"},
+    el("h4",{text:"Distribuidora como DSO: visão regulatória"}),
+    el("p",{text:"Suba o documento na pasta do SharePoint (0.REDs & DSO), copie o link de compartilhamento e cole abaixo."}),
+    inp,err,el("div",{class:"bkp-acts"},el("button",{onclick:close},"Cancelar"),el("button",{class:"pri",onclick:save},"Salvar")));
+  const ov=el("div",{class:"bkp-ov",onclick:e=>{if(e.target===ov)close();}},box);
+  ov.addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.key==="Enter")save();});
+  document.body.appendChild(ov);setTimeout(()=>inp.focus(),30);}
 function exMapa(anim){
   const w=el("section",{class:"pmapa"});
   w.appendChild(el("div",{class:"phead"},el("div",{},el("div",{class:"xeyebrow",text:"MAPA · CLIQUE EM UM PROCESSO PARA VER O RESUMO"}),el("h2",{class:"ph2",text:"REDs & DSO: A nova fronteira da distribuição de energia"})),
