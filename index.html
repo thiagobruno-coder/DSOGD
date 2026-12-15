@@ -798,6 +798,13 @@ button.pk{cursor:pointer}button.pk:hover{background:rgba(255,255,255,.05)}
 .pcta:hover{transform:translateY(-2px)}.pcta svg{width:20px;height:20px}
 /* mapa */
 .phead{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.phead-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.pdoc{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:1px solid rgba(102,200,222,.45);background:rgba(20,20,58,.75);border-radius:14px;padding:8px 14px 8px 10px;color:#e8ecff;transition:border-color .2s,transform .2s}
+.pdoc:hover{border-color:#66C8DE;transform:translateY(-1px)}
+.pdoc svg{width:26px;height:26px;color:#66C8DE;flex:none}
+.pdoc span{display:flex;flex-direction:column;line-height:1.15}
+.pdoc small{font:800 10px Nunito,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#66C8DE}
+.pdoc b{font:800 14px Nunito,Arial,sans-serif;color:#fff}
 .pplay{border:1px solid rgba(181,230,34,.5);background:none;color:var(--li);font:800 14px Nunito,Arial,sans-serif;border-radius:999px;padding:8px 16px;cursor:pointer}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;align-items:center;transition:grid-template-columns .7s cubic-bezier(.65,0,.25,1),column-gap .7s cubic-bezier(.65,0,.25,1)}
 .pgrid.focus{grid-template-columns:minmax(0,1fr) 350px;column-gap:26px}
@@ -2176,10 +2183,16 @@ function exCapa(){
 /* ---------- página 2: mapa interativo ---------- */
 const PM={W:1000,H:560,cx:500,cy:280,rx:440,ry:226};
 function pmPos(){return TEMAS.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/TEMAS.length;return{id:t.id,x:PM.cx+Math.cos(a)*PM.rx,y:PM.cy+Math.sin(a)*PM.ry};});}
+/* Documento "Distribuidora como DSO: visão regulatória" — cole o link abaixo */
+const DSO_DOC_URL="";
+function dsoDocBtn(){const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
+  const b=el("a",{class:"pdoc",href:DSO_DOC_URL||"#",target:"_blank",rel:"noopener",title:"Abrir documento",onclick:e=>{if(!DSO_DOC_URL){e.preventDefault();toast("Link do documento ainda não definido.");}}});
+  b.innerHTML=ic;b.appendChild(el("span",{},el("small",{text:"Documento"}),el("b",{text:"Distribuidora como DSO: visão regulatória"})));return b;}
 function exMapa(anim){
   const w=el("section",{class:"pmapa"});
   w.appendChild(el("div",{class:"phead"},el("div",{},el("div",{class:"xeyebrow",text:"MAPA · CLIQUE EM UM PROCESSO PARA VER O RESUMO"}),el("h2",{class:"ph2",text:"REDs & DSO: A nova fronteira da distribuição de energia"})),
-    el("button",{class:"pplay",onclick:()=>{if(exPlay){exStop();return;}exCycle(1);exPlay=setInterval(()=>exCycle(1),7000);document.querySelector(".pplay").textContent="❚❚ Pausar";}},"▶ Tocar")));
+    el("div",{class:"phead-r"},dsoDocBtn(),
+    el("button",{class:"pplay",onclick:()=>{if(exPlay){exStop();return;}exCycle(1);exPlay=setInterval(()=>exCycle(1),7000);document.querySelector(".pplay").textContent="❚❚ Pausar";}},"▶ Tocar"))));
   const grid=el("div",{class:"pgrid"+(exSel?" focus":"")});
   const orb=el("div",{class:"porb"+(anim?" enter":"")}),inner=el("div",{class:"porb-in"});
   const svg=sv("svg",{class:"plinks",viewBox:`0 0 ${PM.W} ${PM.H}`,preserveAspectRatio:"none","aria-hidden":"true"});
