@@ -1571,6 +1571,7 @@ const TEMAS=[
   {id:"art28",sigla:"CP xx – Comercialização de MMGD"},{id:"tarifabranca",sigla:"Tarifa Hora Certa"},{id:"excedente",sigla:"Plano de Gestão de Excedentes"},
   {id:"cp09",sigla:"CP 09/26 – Tratamento de excedentes"},{id:"valoracao",sigla:"CP xx – Valoração de custos e benefícios da MMGD"},{id:"eletromob",sigla:"CP 042/25 – Eletromobilidade e conexão à rede de distribuição"},
   {id:"cp28",sigla:"CP 28/2026 – ERC"},
+  {id:"medint",sigla:"CP 01/2026 – Medição Inteligente (3ª Fase)"},
 ];
 const FIELDS=[
   ["capa","Objeto — texto da capa (repete no mapa e na ficha)","long"],["impDisco","Impacto DISCO (resumo do mapa)","long"],["impRE","Impacto (RE) Energisa (resumo do mapa)","long"],
@@ -2031,6 +2032,7 @@ const IC={
   eletromob:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
   valoracao:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
   cp09:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  medint:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
   cp28:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
   hub:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>'
 };
@@ -2143,8 +2145,8 @@ function mapPanelProc(id){
 let exSel=null,exPlay=null,exPage=0;
 function exTone(id){const s2=procStats(id);if(s2.late)return"bad";const f=fresh(id);if(s2.soon||f==="warn")return"warn";if(f==="bad"||f==="none")return"idle";return"ok";}
 function exStop(){if(exPlay){clearInterval(exPlay);exPlay=null;const b=document.querySelector(".pplay");if(b)b.textContent="▶ Tocar";}}
-const EX_SHORT={cp33:"Controlabilidade REDs",erag:"ERAG",sandbox:"Sandbox · MAI",art28:"Comercialização MMGD",tarifabranca:"Hora Certa",excedente:"Plano de Gestão de Excedentes",cp09:"Tratamento de Excedentes",valoracao:"Custos e Benefícios",eletromob:"Eletromobilidade",cp28:"ERC"};
-const EX_CODE={cp33:"CP 033/2026",sandbox:"CP 044/2026",art28:"CP 043/2026",tarifabranca:"CP 046/2025",cp09:"CP 009/2026",valoracao:"CP xx",eletromob:"CP 042/2025",cp28:"CP 028/2026"};
+const EX_SHORT={cp33:"Controlabilidade REDs",erag:"ERAG",sandbox:"Sandbox · MAI",art28:"Comercialização MMGD",tarifabranca:"Hora Certa",excedente:"Plano de Gestão de Excedentes",cp09:"Tratamento de Excedentes",valoracao:"Custos e Benefícios",eletromob:"Eletromobilidade",cp28:"ERC",medint:"Medição Inteligente"};
+const EX_CODE={cp33:"CP 033/2026",sandbox:"CP 044/2026",art28:"CP 043/2026",tarifabranca:"CP 046/2025",cp09:"CP 009/2026",valoracao:"CP xx",eletromob:"CP 042/2025",cp28:"CP 028/2026",medint:"CP 001/2026"};
 const przTxt=v=>{v=(v||"").trim();if(!v)return"";const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:v;};
 const EX_PAGES=["Capa","Mapa"];
 function exNum(id){return TEMAS.findIndex(t=>t.id===id)+1;}
@@ -2899,6 +2901,7 @@ S("temas/eletromob",{linkNorma:"https://antigo.aneel.gov.br/web/guest/consultas-
 /* responsáveis e datas das CPs: preenchimento manual */
 Object.keys(DEMO_DATA).forEach(k=>{if(/^temas\/[^/]+$/.test(k)){const d=DEMO_DATA[k];delete d.responsavel;delete d.membros;delete d.marcos;delete d.resultado;delete d.linkResultado;delete d.resultadoArquivo;}});
 DEMO_DATA["temas/cp09"].marcos="Abertura | 23/04/2026\nEncerramento | 08/06/2026";DEMO_DATA["temas/eletromob"].marcos="Abertura | 11/12/2025\nEncerramento | 10/03/2026";
+DEMO_DATA["temas/medint"]={sigla:"CP 01/2026 – Medição Inteligente (3ª Fase)",nome:"Medição Inteligente",status:"A preencher"};
 DEMO_DATA["temas/cp28"]={sigla:"CP 28/2026 – ERC",nome:"Consulta Pública nº 28/2026 - ERC",processo:"48500.022172/2026-77 · Nota Técnica Conjunta nº 17/2026-STR STD/ANEE",status:"A preencher"};
 DEMO_DATA["temas/cp28/sei/s1"]={numero:"48500.022172/2026-77",titulo:"CP 28/2026 — ERC",link:"",autorId:null,criadoEm:"2026-11-23T16:00:00Z"};
 /* versão final enviada pelo gerente (backup de 09/12/2026) — base oficial */
